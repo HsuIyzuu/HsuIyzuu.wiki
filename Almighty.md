@@ -99,7 +99,7 @@ $ git pull origin main
 # 对文件重命名
 $ git mv old_doc.py new_doc.py
 $ git commit
-$ gint push origin master
+$ git push origin master
 ```
 
 ```bash
@@ -115,7 +115,74 @@ $ git echo “Hello, World!” > output.txt
 $ git echo “Hello, World!” >> output.txt
 ```
 
+撤销一个 Git commit 可以通过几种不同的方法，根据你的具体情况和需求选择合适的方法。
 
+### 方法 1: `git reset`
+
+#### 1. 撤销最后一个未推送的 commit
+如果你还没有将 commit 推送到远程仓库，可以使用 `git reset`。
+
+- **软重置**（保留文件的修改，但撤销 commit）：
+  ```sh
+  git reset --soft HEAD~1
+  ```
+  这会撤销最后一个 commit，但保留文件中的更改和暂存区的内容。
+
+- **混合重置**（保留文件的修改，但不暂存）：
+  ```sh
+  git reset --mixed HEAD~1
+  ```
+  这会撤销最后一个 commit，并取消对文件的暂存，但保留文件中的更改。
+
+- **硬重置**（删除 commit 和文件的更改）：
+  ```sh
+  git reset --hard HEAD~1
+  ```
+  这会彻底删除最后一个 commit，包括文件中的所有更改。请小心使用，因为这会丢失所有未保存的工作。
+
+#### 2. 撤销多个未推送的 commit
+你可以指定要回退的 commit 数量：
+```sh
+git reset --hard HEAD~2  # 回退最近的两个 commit
+```
+
+### 方法 2: `git revert`
+
+#### 撤销已经推送的 commit
+如果 commit 已经推送到远程仓库，最好使用 `git revert` 来生成一个新的 commit，从而撤销之前的更改。
+
+- **撤销单个 commit**：
+  ```sh
+  git revert <commit_hash>
+  ```
+  这会创建一个新的 commit，反转指定 commit 的更改。`<commit_hash>` 是你要撤销的 commit 的哈希值。
+
+- **撤销多个 commit**：
+  你需要逐个 revert 这些 commit，或者使用以下命令来创建一个新的 commit，反转多个 commit 的更改。
+  ```sh
+  git revert <oldest_commit_hash>^..<newest_commit_hash>
+  ```
+
+### 方法 3: `git cherry-pick`
+
+在某些情况下，你可能希望撤销某些 commit，然后将其他的 commit 应用到新的基础之上。这时可以使用 `git cherry-pick`。
+
+1. 创建一个新分支，并将其重置到需要的基础 commit：
+   ```sh
+   git checkout -b new-branch <base_commit>
+   ```
+2. 使用 `git cherry-pick` 选择你需要的 commit：
+   ```sh
+   git cherry-pick <commit_hash1> <commit_hash2> ...
+   ```
+
+### 总结
+
+- 如果 commit 没有推送到远程仓库，使用 `git reset` 是最简单的方法。
+- 如果 commit 已经推送到远程仓库，使用 `git revert` 是最安全的方法。
+- `git cherry-pick` 可以用来在新的基础之上选择性地应用 commit。
+
+选择适合你需求的方法，并确保在进行任何破坏性操作（如 `git reset --hard`）之前备份你的工作。
 
 ## commit规范-Angular
 
@@ -185,7 +252,9 @@ fix(DAO):用户查询缺少username属性
 feat(Controller):用户查询接口开发
 ```
 
-## 解决github问题：master和main分支合并
+## 解决github问题
+
+### master和main分支合并
 
 ```bash
 # 1.先给本地分支master改名
@@ -220,6 +289,28 @@ Merge made by the 'recursive' strategy.
 # 7.提交修改
 $ git push origin main 
 ```
+
+### Failed to connect to github.com port 443 after 21090 ms: Couldn‘t connect to server
+
+```bash
+# 原因：使用VPN后，系统端口号与Git端口号不一致
+# 查看系统端口号: 打开“设置 -> 网络和Internet -> 代理”，记录下当前的端口号。
+
+# 设置Git端口号
+git config --global http.proxy 127.0.0.1:<你的端口号>
+git config --global https.proxy 127.0.0.1:<你的端口号>
+
+# 验证设置
+git config --global -l
+
+# 未使用VPN
+git config --global --unset http.proxy
+git config --global --unset https.proxy
+
+# 在执行git push或git pull前，建议在命令行(cmd)中运行ipconfig/flushdns以刷新DNS缓存。
+```
+
+
 
 # vim
 
